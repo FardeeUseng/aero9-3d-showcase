@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-studio-bg: #151618;
+  --color-studio-card: #1a1c20;
+  --color-studio-ink: #f1f5f9;
+  --color-studio-muted: #94a3b8;
+  --font-sans: var(--font-inter), var(--font-ibm-plex-thai), "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", var(--font-ibm-plex-thai), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html {
+  background-color: #151618;
+  color: #f1f5f9;
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: #151618;
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Relax tracking and give Thai tone marks/vowels generous vertical breathing room */
+html[lang="th"] body {
+  letter-spacing: 0;
+  line-height: 1.65;
+}
+
+html[lang="th"] h1,
+html[lang="th"] h2,
+html[lang="th"] h3,
+html[lang="th"] h4,
+html[lang="th"] button,
+html[lang="th"] span,
+html[lang="th"] p {
+  letter-spacing: normal;
+}
+
+/* Soft ambient studio vignette depth framing the #151618 graphite scene */
+.ambient-vignette {
+  background: radial-gradient(
+    ellipse 78% 72% at 62% 50%,
+    rgba(21, 22, 24, 0) 0%,
+    rgba(17, 18, 20, 0.24) 68%,
+    rgba(11, 12, 14, 0.58) 100%
+  );
+}
+
+::selection {
+  background-color: #f1f5f9;
+  color: #151618;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
