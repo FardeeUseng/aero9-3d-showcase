@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Sparkles } from '@react-three/drei';
-import * as THREE from 'three';
-import { scrollState } from '@/lib/scrollState';
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Sparkles } from "@react-three/drei";
+import * as THREE from "three";
+import { scrollState } from "@/lib/scrollState";
 
 const HALO_VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
@@ -58,7 +58,7 @@ function createMeasurementTicks(
   count: number,
   majorEvery: number,
   minorLen: number,
-  majorLen: number
+  majorLen: number,
 ): THREE.BufferGeometry {
   const positions: number[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -72,11 +72,11 @@ function createMeasurementTicks(
       0,
       Math.cos(angle) * r1,
       Math.sin(angle) * r1,
-      0
+      0,
     );
   }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   return geo;
 }
 
@@ -84,7 +84,7 @@ function createPartialArc(
   radius: number,
   startRad: number,
   endRad: number,
-  steps: number
+  steps: number,
 ): THREE.BufferGeometry {
   const positions: number[] = [];
   for (let i = 0; i < steps; i += 1) {
@@ -96,11 +96,13 @@ function createPartialArc(
       0,
       Math.cos(a1) * radius,
       Math.sin(a1) * radius,
-      0
+      0,
     );
   }
+
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+
   return geo;
 }
 
@@ -130,18 +132,26 @@ export function AcousticBackground() {
     const arcB = createPartialArc(1.82, Math.PI * 0.85, Math.PI * 1.55, 48);
     const arcC = createPartialArc(2.44, Math.PI * 0.18, Math.PI * 0.78, 48);
     const arcD = createPartialArc(2.44, Math.PI * 1.25, Math.PI * 1.88, 48);
+
     const axisCross = new THREE.BufferGeometry();
     axisCross.setAttribute(
-      'position',
+      "position",
       new THREE.Float32BufferAttribute(
-        [
-          -3.4, 0, 0, 3.4, 0, 0,
-          0, -2.8, 0, 0, 2.8, 0,
-        ],
-        3
-      )
+        [-3.4, 0, 0, 3.4, 0, 0, 0, -2.8, 0, 0, 2.8, 0],
+        3,
+      ),
     );
-    return { ticksInner, ticksMid, ticksOuter, arcA, arcB, arcC, arcD, axisCross };
+
+    return {
+      ticksInner,
+      ticksMid,
+      ticksOuter,
+      arcA,
+      arcB,
+      arcC,
+      arcD,
+      axisCross,
+    };
   }, []);
 
   // Pre-allocate all kinetic sine-wave strand buffers once for zero-GC 60fps updates.
@@ -152,11 +162,17 @@ export function AcousticBackground() {
     for (let i = 0; i < total; i += 1) {
       const ratio = i / (total - 1);
       const isIceBlue = i % 3 === 0 || i === 6;
-      const color = isIceBlue ? '#7DD3FC' : '#94A3B8';
-      const opacity = isIceBlue ? 0.17 + (1 - Math.abs(ratio - 0.5) * 1.6) * 0.16 : 0.12 + (1 - Math.abs(ratio - 0.5) * 1.6) * 0.14;
+      const color = isIceBlue ? "#7DD3FC" : "#94A3B8";
+      const opacity = isIceBlue
+        ? 0.17 + (1 - Math.abs(ratio - 0.5) * 1.6) * 0.16
+        : 0.12 + (1 - Math.abs(ratio - 0.5) * 1.6) * 0.14;
       const positions = new Float32Array(WAVE_SEGMENTS * 3);
+
       const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(positions, 3),
+      );
 
       const material = new THREE.LineBasicMaterial({
         color,
@@ -190,6 +206,7 @@ export function AcousticBackground() {
   useEffect(() => {
     return () => {
       Object.values(ringAssets).forEach((geo) => geo.dispose());
+
       for (const strand of waveStrands) {
         strand.geometry.dispose();
         strand.material.dispose();
@@ -207,7 +224,7 @@ export function AcousticBackground() {
     smoothVelRef.current = THREE.MathUtils.lerp(
       smoothVelRef.current,
       rawVel,
-      Math.min(1, delta * 5)
+      Math.min(1, delta * 5),
     );
     scrollState.velocity *= Math.exp(-delta * 6);
 
@@ -228,12 +245,12 @@ export function AcousticBackground() {
       parallax.position.x = THREE.MathUtils.lerp(
         parallax.position.x,
         targetX,
-        Math.min(1, delta * 3)
+        Math.min(1, delta * 3),
       );
       parallax.position.y = THREE.MathUtils.lerp(
         parallax.position.y,
         targetY,
-        Math.min(1, delta * 3)
+        Math.min(1, delta * 3),
       );
     }
 
@@ -241,9 +258,11 @@ export function AcousticBackground() {
     if (ringARef.current) {
       ringARef.current.rotation.z = t * 0.024 + p * 0.55;
     }
+
     if (ringBRef.current) {
       ringBRef.current.rotation.z = -t * 0.017 - p * 0.42;
     }
+
     if (ringCRef.current) {
       ringCRef.current.rotation.z = t * 0.011 + p * 0.28;
     }
@@ -256,7 +275,7 @@ export function AcousticBackground() {
     for (let s = 0; s < waveStrands.length; s += 1) {
       const strand = waveStrands[s];
       const posAttr = strand.geometry.getAttribute(
-        'position'
+        "position",
       ) as THREE.BufferAttribute;
       const arr = strand.positions;
 
@@ -266,15 +285,19 @@ export function AcousticBackground() {
 
         // Taper smoothly at outer edges with harmonic waist nodes echoing acoustic reference art.
         const edgeFade = Math.sin(u * Math.PI);
-        const pinch = 0.22 + 0.78 * Math.abs(Math.sin(x * 0.72 + Math.sin(waveTime * 0.28) * 0.18));
+        const pinch =
+          0.22 +
+          0.78 *
+            Math.abs(Math.sin(x * 0.72 + Math.sin(waveTime * 0.28) * 0.18));
         const envelope = edgeFade * pinch;
 
         const carrier = Math.sin(
-          x * strand.freq - waveTime * strand.speed + strand.phase
+          x * strand.freq - waveTime * strand.speed + strand.phase,
         );
-        const overtone = Math.sin(
-          x * (strand.freq * 1.9) + waveTime * 0.42 + strand.phase * 1.6
-        ) * 0.16;
+        const overtone =
+          Math.sin(
+            x * (strand.freq * 1.9) + waveTime * 0.42 + strand.phase * 1.6,
+          ) * 0.16;
 
         const y =
           (carrier + overtone) * strand.amp * ampBoost * envelope +
@@ -306,10 +329,7 @@ export function AcousticBackground() {
         </mesh>
 
         {/* Faint crosshair guide axes */}
-        <lineSegments
-          geometry={ringAssets.axisCross}
-          position={[0, 0, -2.35]}
-        >
+        <lineSegments geometry={ringAssets.axisCross} position={[0, 0, -2.35]}>
           <lineBasicMaterial
             color="#94A3B8"
             transparent

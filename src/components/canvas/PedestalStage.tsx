@@ -1,9 +1,10 @@
-'use client';
+"use client";
 
-import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import * as THREE from 'three';
-import { scrollState } from '@/lib/scrollState';
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+
+import { scrollState } from "@/lib/scrollState";
 
 function smoothStep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -22,8 +23,14 @@ export function PedestalStage() {
   const innerRingMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const gridMatRef = useRef<THREE.LineBasicMaterial>(null);
 
-  const subtleRingGeo = useMemo(() => new THREE.RingGeometry(1.16, 1.174, 96), []);
-  const innerRingGeo = useMemo(() => new THREE.RingGeometry(1.04, 1.048, 96), []);
+  const subtleRingGeo = useMemo(
+    () => new THREE.RingGeometry(1.16, 1.174, 96),
+    [],
+  );
+  const innerRingGeo = useMemo(
+    () => new THREE.RingGeometry(1.04, 1.048, 96),
+    [],
+  );
 
   const tickLinesGeo = useMemo(() => {
     const positions: number[] = [];
@@ -39,11 +46,16 @@ export function PedestalStage() {
         Math.sin(angle) * innerR,
         Math.cos(angle) * outerR,
         0,
-        Math.sin(angle) * outerR
+        Math.sin(angle) * outerR,
       );
     }
+
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(positions, 3),
+    );
+
     return geo;
   }, []);
 
@@ -55,13 +67,18 @@ export function PedestalStage() {
 
     const p = scrollState.progress;
     const b = scrollState.sectionBounds;
-    const enter = smoothStep(b.customizerStart - 0.04, b.customizerStart + 0.04, p);
+    const enter = smoothStep(
+      b.customizerStart - 0.04,
+      b.customizerStart + 0.04,
+      p,
+    );
     const exit = 1 - smoothStep(b.specsStart - 0.05, b.specsStart + 0.03, p);
     const targetVisibility = enter * exit;
 
     const currentScale = group.userData.vis ?? 0;
     const lerpFactor = 1 - Math.exp(-delta * 6.5);
-    const nextVis = currentScale + (targetVisibility - currentScale) * lerpFactor;
+    const nextVis =
+      currentScale + (targetVisibility - currentScale) * lerpFactor;
     group.userData.vis = nextVis;
 
     group.visible = nextVis > 0.01;
@@ -76,15 +93,19 @@ export function PedestalStage() {
     if (topDiscMatRef.current) {
       topDiscMatRef.current.opacity = nextVis * 0.96;
     }
+
     if (sideMatRef.current) {
       sideMatRef.current.opacity = nextVis * 0.92;
     }
+
     if (ringMatRef.current) {
       ringMatRef.current.opacity = nextVis * 0.38;
     }
+
     if (innerRingMatRef.current) {
       innerRingMatRef.current.opacity = nextVis * 0.2;
     }
+
     if (gridMatRef.current) {
       gridMatRef.current.opacity = nextVis * 0.26;
     }

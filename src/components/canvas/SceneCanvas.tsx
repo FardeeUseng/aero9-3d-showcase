@@ -1,16 +1,20 @@
-'use client';
+"use client";
 
-import { Component, Suspense, useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { ContactShadows, Environment } from '@react-three/drei';
-import * as THREE from 'three';
-import { AcousticBackground } from '@/components/canvas/AcousticBackground';
-import { Aero9Model } from '@/components/canvas/Aero9Model';
-import { CameraRig } from '@/components/canvas/CameraRig';
-import { CanvasLoader } from '@/components/canvas/CanvasLoader';
-import { PedestalStage } from '@/components/canvas/PedestalStage';
-import { scrollState } from '@/lib/scrollState';
-import { useShowcaseStore } from '@/store/useShowcaseStore';
+import { Component, Suspense, useEffect, useRef, useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import { ContactShadows, Environment } from "@react-three/drei";
+import * as THREE from "three";
+
+import { useShowcaseStore } from "@/store/useShowcaseStore";
+
+import { CameraRig } from "@/components/canvas/CameraRig";
+import { Aero9Model } from "@/components/canvas/Aero9Model";
+import { CanvasLoader } from "@/components/canvas/CanvasLoader";
+import { PedestalStage } from "@/components/canvas/PedestalStage";
+import { AcousticBackground } from "@/components/canvas/AcousticBackground";
+
+import { cn } from "@/lib/utils";
+import { scrollState } from "@/lib/scrollState";
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -56,46 +60,60 @@ class SceneErrorBoundary extends Component<
 export function SceneCanvas() {
   const rigGroupRef = useRef<THREE.Group | null>(null);
   const activeSection = useShowcaseStore((state) => state.activeSection);
-  const isOrbitInteracting = useShowcaseStore((state) => state.isOrbitInteracting);
+  const isOrbitInteracting = useShowcaseStore(
+    (state) => state.isOrbitInteracting,
+  );
   const [contextLost, setContextLost] = useState(false);
 
-  const isCustomizerActive = activeSection === 'customizer';
+  const isCustomizerActive = activeSection === "customizer";
 
   useEffect(() => {
     const handlePointerMove = (event: PointerEvent) => {
       if (window.innerWidth === 0 || window.innerHeight === 0) {
         return;
       }
+
       scrollState.pointerX = (event.clientX / window.innerWidth) * 2 - 1;
       scrollState.pointerY = (event.clientY / window.innerHeight) * 2 - 1;
     };
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: true,
+    });
+
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener("pointermove", handlePointerMove);
     };
   }, []);
 
   if (contextLost) {
     return (
       <div className="fixed inset-0 z-0 flex items-center justify-center bg-[#151618]">
-        <div className="rounded-xl border border-white/10 bg-[#1A1C20]/80 px-6 py-4 text-xs text-[#94A3B8] backdrop-blur-md">
+        <div
+          className={cn(
+            "rounded-xl border px-6 py-4 text-xs",
+            "text-[#94A3B8] backdrop-blur-md border-white/10 bg-[#1A1C20]/80",
+          )}
+        >
           WebGL context lost — please refresh to restore the 3D studio.
         </div>
       </div>
     );
   }
 
-  let cursorClass = 'pointer-events-none';
+  let cursorClass = "pointer-events-none";
   if (isCustomizerActive && isOrbitInteracting) {
-    cursorClass = 'pointer-events-auto cursor-grabbing';
+    cursorClass = "pointer-events-auto cursor-grabbing";
   } else if (isCustomizerActive) {
-    cursorClass = 'pointer-events-auto cursor-grab';
+    cursorClass = "pointer-events-auto cursor-grab";
   }
 
   return (
     <div
-      className={`fixed inset-0 z-0 h-screen w-screen bg-[#151618] ${cursorClass}`}
+      className={cn(
+        "fixed inset-0 z-0 h-screen w-screen bg-[#151618]",
+        cursorClass,
+      )}
       aria-label="AERO-9 Dark Matte Graphite 3D Studio Canvas"
     >
       <SceneErrorBoundary>
@@ -106,27 +124,27 @@ export function SceneCanvas() {
           gl={{
             antialias: true,
             alpha: true,
-            powerPreference: 'high-performance',
+            powerPreference: "high-performance",
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.08,
           }}
           onCreated={({ gl }) => {
             const canvasEl = gl.domElement;
-            canvasEl.addEventListener('webglcontextlost', (event) => {
+            canvasEl.addEventListener("webglcontextlost", (event) => {
               event.preventDefault();
               setContextLost(true);
             });
           }}
         >
-          <color attach="background" args={['#151618']} />
-          <fog attach="fog" args={['#151618', 10.5, 26]} />
+          <color attach="background" args={["#151618"]} />
+          <fog attach="fog" args={["#151618", 10.5, 26]} />
 
           {/* Controlled studio IBL so brushed gunmetal titanium stays rich & luminous */}
           <Environment preset="studio" environmentIntensity={0.55} />
 
           {/* Quiet-luxury studio lighting rig */}
           <ambientLight intensity={0.22} color="#DCE2EC" />
-          <hemisphereLight args={['#E2E8F0', '#181A1E', 0.42]} />
+          <hemisphereLight args={["#E2E8F0", "#181A1E", 0.42]} />
 
           {/* Crisp front-top sculpting key light */}
           <directionalLight

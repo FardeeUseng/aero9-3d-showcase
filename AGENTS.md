@@ -50,5 +50,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Conventions
 
 - Keep code clean and strictly typed (no `any`).
+- Use `cn()` from `src/lib/utils.ts` (`tailwind-merge`) for conditional or merged Tailwind classes.
 - Keep `src/lib/translations.ts` updated in both `en` and `th` whenever changing UI copy, pricing, or hotspot labels.
 - Keep `AGENTS.md` and `README.md` aligned when adding routes, scripts, or changing architecture.

@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from "three";
 
 export interface FabricTextureSet {
   bumpMap: THREE.CanvasTexture;
@@ -14,31 +14,32 @@ let cachedFabricTextures: FabricTextureSet | null = null;
  * a crisp, physically believable material change in Three.js.
  */
 export function getMeshFabricTextures(): FabricTextureSet | null {
-  if (typeof document === 'undefined') {
+  if (typeof document === "undefined") {
     return null;
   }
+
   if (cachedFabricTextures) {
     return cachedFabricTextures;
   }
 
   const size = 256;
-  const bumpCanvas = document.createElement('canvas');
+  const bumpCanvas = document.createElement("canvas");
   bumpCanvas.width = size;
   bumpCanvas.height = size;
-  const bumpCtx = bumpCanvas.getContext('2d');
+  const bumpCtx = bumpCanvas.getContext("2d");
 
-  const roughCanvas = document.createElement('canvas');
+  const roughCanvas = document.createElement("canvas");
   roughCanvas.width = size;
   roughCanvas.height = size;
-  const roughCtx = roughCanvas.getContext('2d');
+  const roughCtx = roughCanvas.getContext("2d");
 
   if (!bumpCtx || !roughCtx) {
     return null;
   }
 
-  bumpCtx.fillStyle = '#363636';
+  bumpCtx.fillStyle = "#363636";
   bumpCtx.fillRect(0, 0, size, size);
-  roughCtx.fillStyle = '#ececec';
+  roughCtx.fillStyle = "#ececec";
   roughCtx.fillRect(0, 0, size, size);
 
   const cell = 8;
@@ -46,20 +47,20 @@ export function getMeshFabricTextures(): FabricTextureSet | null {
     for (let x = 0; x < size; x += cell) {
       const isWarp = ((x + y) / cell) % 2 === 0;
       if (isWarp) {
-        bumpCtx.fillStyle = '#d8d8d8';
+        bumpCtx.fillStyle = "#d8d8d8";
         bumpCtx.fillRect(x + 1, y + 1, cell - 2, cell - 3);
-        bumpCtx.fillStyle = '#9c9c9c';
+        bumpCtx.fillStyle = "#9c9c9c";
         bumpCtx.fillRect(x + 2, y + 2, cell - 4, cell - 5);
 
-        roughCtx.fillStyle = '#cfcfcf';
+        roughCtx.fillStyle = "#cfcfcf";
         roughCtx.fillRect(x + 1, y + 1, cell - 2, cell - 3);
       } else {
-        bumpCtx.fillStyle = '#c4c4c4';
+        bumpCtx.fillStyle = "#c4c4c4";
         bumpCtx.fillRect(x + 1, y + 1, cell - 3, cell - 2);
-        bumpCtx.fillStyle = '#686868';
+        bumpCtx.fillStyle = "#686868";
         bumpCtx.fillRect(x + 2, y + 2, cell - 5, cell - 4);
 
-        roughCtx.fillStyle = '#f2f2f2';
+        roughCtx.fillStyle = "#f2f2f2";
         roughCtx.fillRect(x + 1, y + 1, cell - 3, cell - 2);
       }
     }

@@ -1,25 +1,27 @@
-import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans_Thai, Inter } from 'next/font/google';
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Sans_Thai, Inter } from "next/font/google";
+
 import {
   getSiteUrl,
-  SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TITLE,
-} from '@/lib/site';
-import './globals.css';
+  SITE_DESCRIPTION,
+} from "@/lib/site";
+
+import "./globals.css";
 
 const inter = Inter({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-inter',
-  display: 'swap',
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
 const ibmPlexSansThai = IBM_Plex_Sans_Thai({
-  subsets: ['thai', 'latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-ibm-plex-thai',
-  display: 'swap',
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-ibm-plex-thai",
+  display: "swap",
 });
 
 const siteUrl = getSiteUrl();
@@ -33,25 +35,25 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
-    'AERO-9',
-    'wireless headphones',
-    'active noise cancelling',
-    'hybrid ANC',
-    'Hi-Res Audio',
-    '40mm beryllium driver',
-    'brushed titanium',
-    '3D product showcase',
-    'WebGL',
-    'หูฟังไร้สาย',
-    'หูฟังตัดเสียงรบกวน',
-    'หูฟัง Hi-Res',
+    "AERO-9",
+    "wireless headphones",
+    "active noise cancelling",
+    "hybrid ANC",
+    "Hi-Res Audio",
+    "40mm beryllium driver",
+    "brushed titanium",
+    "3D product showcase",
+    "WebGL",
+    "หูฟังไร้สาย",
+    "หูฟังตัดเสียงรบกวน",
+    "หูฟัง Hi-Res",
   ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
-  category: 'technology',
+  category: "technology",
   alternates: {
-    canonical: '/',
+    canonical: "/",
   },
   formatDetection: {
     email: false,
@@ -64,30 +66,30 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-      'max-video-preview': -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    url: '/',
+    url: "/",
     siteName: SITE_NAME,
-    type: 'website',
-    locale: 'en_US',
-    alternateLocale: ['th_TH'],
+    type: "website",
+    locale: "en_US",
+    alternateLocale: ["th_TH"],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#151618',
-  colorScheme: 'dark',
+  themeColor: "#151618",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({

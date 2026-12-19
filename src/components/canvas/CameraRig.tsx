@@ -1,12 +1,14 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import * as THREE from 'three';
-import { scrollState } from '@/lib/scrollState';
-import { useShowcaseStore } from '@/store/useShowcaseStore';
+import { useEffect, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import * as THREE from "three";
+
+import { useShowcaseStore } from "@/store/useShowcaseStore";
+
+import { scrollState } from "@/lib/scrollState";
 
 interface CameraPose {
   camPos: THREE.Vector3;
@@ -16,7 +18,12 @@ interface CameraPose {
   modelRotY: number;
 }
 
-type PoseKey = 'hero' | 'features' | 'featuresExploded' | 'customizer' | 'specs';
+type PoseKey =
+  | "hero"
+  | "features"
+  | "featuresExploded"
+  | "customizer"
+  | "specs";
 
 const DESKTOP_POSES: Record<PoseKey, CameraPose> = {
   hero: {
@@ -104,7 +111,12 @@ function smoothStep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function blendPose(a: CameraPose, b: CameraPose, t: number, out: CameraPose): void {
+function blendPose(
+  a: CameraPose,
+  b: CameraPose,
+  t: number,
+  out: CameraPose,
+): void {
   out.camPos.lerpVectors(a.camPos, b.camPos, t);
   out.target.lerpVectors(a.target, b.target, t);
   out.screenX = THREE.MathUtils.lerp(a.screenX, b.screenX, t);
@@ -127,7 +139,9 @@ export function CameraRig({ rigGroupRef }: CameraRigProps) {
   const isExploded = useShowcaseStore((state) => state.isExploded);
   const activeSection = useShowcaseStore((state) => state.activeSection);
   const cameraResetToken = useShowcaseStore((state) => state.cameraResetToken);
-  const setOrbitInteracting = useShowcaseStore((state) => state.setOrbitInteracting);
+  const setOrbitInteracting = useShowcaseStore(
+    (state) => state.setOrbitInteracting,
+  );
 
   const isUserDraggingRef = useRef(false);
   const userHasOrbitedRef = useRef(false);
@@ -152,7 +166,7 @@ export function CameraRig({ rigGroupRef }: CameraRigProps) {
     modelRotY: 0,
   });
 
-  const isCustomizerActive = activeSection === 'customizer';
+  const isCustomizerActive = activeSection === "customizer";
 
   useEffect(() => {
     if (!isCustomizerActive) {
@@ -166,6 +180,7 @@ export function CameraRig({ rigGroupRef }: CameraRigProps) {
     if (cameraResetToken === 0) {
       return;
     }
+
     userHasOrbitedRef.current = false;
   }, [cameraResetToken]);
 
@@ -202,7 +217,12 @@ export function CameraRig({ rigGroupRef }: CameraRigProps) {
 
     const slotEl = scrollState.hiResSlotElement;
     let lockSlotScreenY = false;
-    if (slotEl && size.width > 0 && size.height > 0 && p > b.customizerStart + 0.05) {
+    if (
+      slotEl &&
+      size.width > 0 &&
+      size.height > 0 &&
+      p > b.customizerStart + 0.05
+    ) {
       const rect = slotEl.getBoundingClientRect();
       if (rect.width > 40 && rect.height > 40) {
         const cx = (rect.left + rect.width * 0.5) / size.width;
@@ -218,7 +238,7 @@ export function CameraRig({ rigGroupRef }: CameraRigProps) {
         const distScale = THREE.MathUtils.clamp(
           Math.max(distFromH, distFromW),
           1.05,
-          2.55
+          2.55,
         );
 
         const dir = poses.specs.camPos.clone().sub(poses.specs.target);
@@ -257,12 +277,12 @@ export function CameraRig({ rigGroupRef }: CameraRigProps) {
     currentScreenXRef.current = THREE.MathUtils.lerp(
       currentScreenXRef.current,
       desired.screenX,
-      damp
+      damp,
     );
     currentScreenYRef.current = THREE.MathUtils.lerp(
       currentScreenYRef.current,
       desired.screenY,
-      screenDampY
+      screenDampY,
     );
 
     const viewW = Math.max(1, size.width);
@@ -274,7 +294,8 @@ export function CameraRig({ rigGroupRef }: CameraRigProps) {
 
     const controls = controlsRef.current;
     const respectUserOrbit =
-      isCustomizerActive && (isUserDraggingRef.current || userHasOrbitedRef.current);
+      isCustomizerActive &&
+      (isUserDraggingRef.current || userHasOrbitedRef.current);
 
     if (respectUserOrbit && controls) {
       currentCamPosRef.current.copy(camera.position);
@@ -287,7 +308,7 @@ export function CameraRig({ rigGroupRef }: CameraRigProps) {
 
       currentCamPosRef.current.lerp(
         new THREE.Vector3(targetCamX, targetCamY, targetCamZ),
-        damp
+        damp,
       );
       currentTargetRef.current.lerp(desired.target, damp);
 
@@ -305,7 +326,7 @@ export function CameraRig({ rigGroupRef }: CameraRigProps) {
       rig.rotation.y = THREE.MathUtils.lerp(
         rig.rotation.y,
         desired.modelRotY,
-        damp
+        damp,
       );
     }
   });

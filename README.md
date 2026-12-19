@@ -22,7 +22,7 @@ An interactive, quiet-luxury product showcase for the **AERO-9** brushed titaniu
 | Layer | Package |
 | --- | --- |
 | Framework | Next.js `16.5.3` (App Router, Turbopack) |
-| UI & Language | React `19.3.1`, TypeScript `5.9.2`, Tailwind CSS `4.3.5`, `lucide-react` |
+| UI & Language | React `19.3.1`, TypeScript `5.9.2`, Tailwind CSS `4.3.5`, `tailwind-merge` `3.7.3`, `lucide-react` |
 | 3D / WebGL | Three.js `0.187.0`, `@react-three/fiber` `9.8.2`, `@react-three/drei` `10.7.9` |
 | Motion & State | GSAP `3.13.0`, Lenis `1.3.11`, Zustand `5.0.8` |
 
@@ -64,7 +64,8 @@ An interactive, quiet-luxury product showcase for the **AERO-9** brushed titaniu
 │   │   ├── scrollState.ts             # Mutable ref for 60fps scroll/pointer sync
 │   │   ├── site.ts                    # Shared site constants & Vercel-aware URL resolver
 │   │   ├── textures.ts                # Procedural woven Mesh Fabric canvas textures
-│   │   └── translations.ts            # Full EN / TH copy dictionary
+│   │   ├── translations.ts            # Full EN / TH copy dictionary
+│   │   └── utils.ts                   # cn() helper powered by tailwind-merge
 │   └── store/
 │       └── useShowcaseStore.ts        # Zustand store (locale, customizer, modals, hotspots)
 ├── next.config.ts                     # Security headers & GLB CDN caching/MIME headers

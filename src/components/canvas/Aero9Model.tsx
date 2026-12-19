@@ -1,41 +1,41 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Html, useGLTF } from '@react-three/drei';
-import * as THREE from 'three';
-import manifestJson from '@/data/aero9-manifest.json';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Html, useGLTF } from "@react-three/drei";
+import * as THREE from "three";
+import manifestJson from "@/data/aero9-manifest.json";
+
+import { useShowcaseStore } from "@/store/useShowcaseStore";
+
 import {
-  COLORWAY_MAP,
-  HOTSPOT_DEFINITIONS,
-  LAYER_Z_OFFSETS,
   MODEL_URL,
+  COLORWAY_MAP,
+  LAYER_Z_OFFSETS,
+  HOTSPOT_DEFINITIONS,
   type Aero9Manifest,
   type HotspotDefinition,
-} from '@/lib/constants';
-import { scrollState } from '@/lib/scrollState';
-import { getMeshFabricTextures } from '@/lib/textures';
-import { TRANSLATIONS } from '@/lib/translations';
-import { useShowcaseStore } from '@/store/useShowcaseStore';
+} from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import { scrollState } from "@/lib/scrollState";
+import { TRANSLATIONS } from "@/lib/translations";
+import { getMeshFabricTextures } from "@/lib/textures";
 
 const manifest = manifestJson as Aero9Manifest;
 
 const METAL_MATERIAL_NAMES = new Set([
-  'mat_metal_frame',
-  'mat_headband_metal',
-  'mat_slider_metal',
+  "mat_metal_frame",
+  "mat_headband_metal",
+  "mat_slider_metal",
 ]);
 
 const LEATHER_MATERIAL_NAMES = new Set([
-  'mat_leather_perf',
-  'mat_leather_band',
-  'mat_leather_smooth',
+  "mat_leather_perf",
+  "mat_leather_band",
+  "mat_leather_smooth",
 ]);
 
-const TOUCH_PLATE_NAMES = new Set([
-  'mat_touch_plate_R',
-  'mat_touch_plate_L',
-]);
+const TOUCH_PLATE_NAMES = new Set(["mat_touch_plate_R", "mat_touch_plate_L"]);
 
 interface CachedLeatherMaps {
   normalMap: THREE.Texture | null;
@@ -75,12 +75,12 @@ function HotspotPin({
   // and the WebGL canvas from re-rendering when switching EN / TH.
   const locale = useShowcaseStore((state) => state.locale);
   const label = TRANSLATIONS[locale].features.hotspots[hotspot.id].shortLabel;
-  const isThai = locale === 'th';
+  const isThai = locale === "th";
 
   const worldMarkerRef = useRef<THREE.Group>(null);
   const localVec = useMemo(
     () => new THREE.Vector3(...hotspot.localOffset),
-    [hotspot.localOffset]
+    [hotspot.localOffset],
   );
   const tempWorldVec = useMemo(() => new THREE.Vector3(), []);
 
@@ -90,6 +90,7 @@ function HotspotPin({
     if (!marker || !anchorObject || !container) {
       return;
     }
+
     anchorObject.updateWorldMatrix(true, false);
     container.updateWorldMatrix(true, false);
     tempWorldVec.copy(localVec);
@@ -109,42 +110,50 @@ function HotspotPin({
         center
         zIndexRange={[20, 1]}
         style={{
-          pointerEvents: visible ? 'auto' : 'none',
-          transition: 'opacity 260ms ease, transform 260ms ease',
+          pointerEvents: visible ? "auto" : "none",
+          transition: "opacity 260ms ease, transform 260ms ease",
           opacity: visible ? 1 : 0,
-          transform: visible ? 'translateY(0px)' : 'translateY(4px)',
+          transform: visible ? "translateY(0px)" : "translateY(4px)",
         }}
       >
         <button
           type="button"
           onClick={(event) => {
             event.stopPropagation();
+
             onSelect(hotspot);
           }}
-          className={`group flex items-center gap-2 whitespace-nowrap rounded-sm border px-2.5 py-1 text-left backdrop-blur-md transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F1F5F9] ${
-            isActive
-              ? 'border-[#F1F5F9]/75 bg-[#F1F5F9] text-[#151618]'
-              : 'border-white/20 bg-[#1A1C20]/78 text-[#F1F5F9] hover:border-white/45 hover:bg-[#22252B]/90'
-          }`}
+          className={cn(
+            "group flex items-center gap-2 px-2.5 py-1 text-left",
+            "whitespace-nowrap rounded-sm border backdrop-blur-md transition-all duration-200",
+            "focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F1F5F9]",
+            isActive && "border-[#F1F5F9]/75 bg-[#F1F5F9] text-[#151618]",
+            !isActive &&
+              "border-white/20 bg-[#1A1C20]/78 text-[#F1F5F9] hover:border-white/45 hover:bg-[#22252B]/90",
+          )}
         >
           <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
             <span
-              className={`absolute inline-flex h-full w-full rounded-full opacity-55 ${
-                isActive ? 'animate-ping bg-[#151618]' : 'animate-ping bg-[#7DD3FC]'
-              }`}
+              className={cn(
+                "absolute inline-flex h-full w-full animate-ping rounded-full opacity-55",
+                isActive && "bg-[#151618]",
+                !isActive && "bg-[#7DD3FC]",
+              )}
             />
             <span
-              className={`relative inline-flex h-1.5 w-1.5 rounded-full ${
-                isActive ? 'bg-[#151618]' : 'bg-[#7DD3FC]'
-              }`}
+              className={cn(
+                "relative inline-flex h-1.5 w-1.5 rounded-full",
+                isActive && "bg-[#151618]",
+                !isActive && "bg-[#7DD3FC]",
+              )}
             />
           </span>
           <span
-            className={
-              isThai
-                ? 'text-[11px] font-normal leading-relaxed tracking-normal'
-                : 'font-mono text-[10px] tracking-[0.04em]'
-            }
+            className={cn(
+              isThai &&
+                "text-[11px] font-normal leading-relaxed tracking-normal",
+              !isThai && "font-mono text-[10px] tracking-[0.04em]",
+            )}
           >
             {label}
           </span>
@@ -185,6 +194,7 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
       if (obj.name) {
         nodesByName.set(obj.name, obj);
       }
+
       if (!(obj instanceof THREE.Mesh)) {
         return;
       }
@@ -196,10 +206,12 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
         if (!(mat instanceof THREE.MeshStandardMaterial)) {
           return mat;
         }
+
         const existing = materialsByName.get(mat.name);
         if (existing) {
           return existing;
         }
+
         const clonedMat = mat.clone();
         materialsByName.set(clonedMat.name, clonedMat);
 
@@ -212,6 +224,7 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
             normalScale: clonedMat.normalScale.clone(),
           });
         }
+
         return clonedMat;
       };
 
@@ -227,6 +240,7 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
       if (!target) {
         continue;
       }
+
       basePositions.set(part.name, target.position.clone());
     }
 
@@ -246,7 +260,7 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
       offset: new THREE.Vector3(
         -center.x * normalizedScale,
         -bounds.min.y * normalizedScale,
-        -center.z * normalizedScale
+        -center.z * normalizedScale,
       ),
     };
 
@@ -274,8 +288,8 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
       return;
     }
 
-    const isAnodized = finish === 'anodized_metal';
-    const isLeather = cushionStyle === 'perforated_leather';
+    const isAnodized = finish === "anodized_metal";
+    const isLeather = cushionStyle === "perforated_leather";
     const fabricMaps = isLeather ? null : getMeshFabricTextures();
 
     for (const matName of METAL_MATERIAL_NAMES) {
@@ -283,17 +297,20 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
       if (!mat) {
         continue;
       }
+
       mat.color.set(cw.metal);
       mat.metalness = isAnodized ? 0.88 : 0.18;
       mat.roughness = isAnodized ? 0.3 : 0.68;
+
       if (mat.normalScale) {
         const scale = isAnodized ? 0.78 : 0.14;
         mat.normalScale.set(scale, scale);
       }
+
       mat.needsUpdate = true;
     }
 
-    const shellMat = modelData.materialsByName.get('mat_shell_housing');
+    const shellMat = modelData.materialsByName.get("mat_shell_housing");
     if (shellMat) {
       shellMat.color.set(cw.shell);
       shellMat.metalness = isAnodized ? 0.56 : 0.14;
@@ -306,6 +323,7 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
       if (!plateMat) {
         continue;
       }
+
       plateMat.color.set(cw.touch);
       plateMat.metalness = isAnodized ? 0.38 : 0.1;
       plateMat.roughness = isAnodized ? 0.34 : 0.7;
@@ -326,7 +344,7 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
         mat.roughnessMap = original.roughnessMap;
         mat.bumpScale = original.bumpScale;
         mat.normalScale.copy(original.normalScale);
-        mat.roughness = leatherName === 'mat_leather_smooth' ? 0.62 : 0.78;
+        mat.roughness = leatherName === "mat_leather_smooth" ? 0.62 : 0.78;
         mat.metalness = 0.04;
       } else {
         mat.color.set(cw.fabric);
@@ -336,13 +354,15 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
           mat.bumpScale = 0.042;
           mat.roughnessMap = fabricMaps.roughnessMap;
         }
+
         mat.roughness = 0.94;
         mat.metalness = 0.02;
       }
+
       mat.needsUpdate = true;
     }
 
-    const ledMat = modelData.materialsByName.get('mat_led_accent');
+    const ledMat = modelData.materialsByName.get("mat_led_accent");
     if (ledMat) {
       ledMat.color.set(cw.accent);
       ledMat.emissive.set(cw.accent);
@@ -359,6 +379,7 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
         map.set(def.id, obj);
       }
     }
+
     return map;
   }, [modelData]);
 
@@ -367,7 +388,8 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
     const p = scrollState.progress;
     const b = scrollState.sectionBounds;
 
-    const inFeaturesZone = p >= b.featuresStart - 0.01 && p < b.customizerStart - 0.01;
+    const inFeaturesZone =
+      p >= b.featuresStart - 0.01 && p < b.customizerStart - 0.01;
     if (inFeaturesZone !== hotspotsVisibleRef.current) {
       hotspotsVisibleRef.current = inFeaturesZone;
       setHotspotsVisible(inFeaturesZone);
@@ -375,7 +397,8 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
 
     const targetExplode = isExploded && inFeaturesZone ? 1 : 0;
     const damp = 1 - Math.exp(-delta * 5.8);
-    explodeProgressRef.current += (targetExplode - explodeProgressRef.current) * damp;
+    explodeProgressRef.current +=
+      (targetExplode - explodeProgressRef.current) * damp;
     if (Math.abs(explodeProgressRef.current - targetExplode) < 0.002) {
       explodeProgressRef.current = targetExplode;
     }
@@ -387,12 +410,13 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
       if (!obj || !base) {
         continue;
       }
+
       const [ox, oy, oz] = part.explodeOffset;
       const extraZ = LAYER_Z_OFFSETS[part.name] ?? 0;
       obj.position.set(
         base.x + ox * amount,
         base.y + oy * amount,
-        base.z + (oz + extraZ) * amount
+        base.z + (oz + extraZ) * amount,
       );
     }
 
@@ -410,8 +434,10 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
   const handleHotspotSelect = (hotspot: HotspotDefinition) => {
     if (activeHotspot === hotspot.id) {
       setActiveHotspot(null);
+
       return;
     }
+
     setActiveHotspot(hotspot.id);
   };
 
@@ -430,9 +456,10 @@ export function Aero9Model({ rigGroupRef }: Aero9ModelProps) {
         </group>
 
         {HOTSPOT_DEFINITIONS.map((hotspot) => {
-          const isInterior = hotspot.category === 'interior';
+          const isInterior = hotspot.category === "interior";
           const showPin =
-            hotspotsVisible && (isInterior ? isExploded : !isExploded || hotspot.id === 'touch');
+            hotspotsVisible &&
+            (isInterior ? isExploded : !isExploded || hotspot.id === "touch");
           const anchor = hotspotAnchorObjects.get(hotspot.id) ?? null;
 
           return (

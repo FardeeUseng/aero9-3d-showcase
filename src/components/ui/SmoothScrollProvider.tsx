@@ -1,28 +1,34 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import type { SectionId } from '@/lib/constants';
-import { scrollState } from '@/lib/scrollState';
-import { TRANSLATIONS } from '@/lib/translations';
-import { useShowcaseStore } from '@/store/useShowcaseStore';
+import { useEffect } from "react";
+import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+import { useShowcaseStore } from "@/store/useShowcaseStore";
+
+import type { SectionId } from "@/lib/constants";
+
+import { scrollState } from "@/lib/scrollState";
+import { TRANSLATIONS } from "@/lib/translations";
 
 gsap.registerPlugin(ScrollTrigger);
 
 function resolveSectionFromProgress(progress: number): SectionId {
   const b = scrollState.sectionBounds;
   if (progress < b.featuresStart) {
-    return 'overview';
+    return "overview";
   }
+
   if (progress < b.customizerStart) {
-    return 'features';
+    return "features";
   }
+
   if (progress < b.specsStart) {
-    return 'customizer';
+    return "customizer";
   }
-  return 'specs';
+
+  return "specs";
 }
 
 export interface SmoothScrollProviderProps {
@@ -38,12 +44,16 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   // Restore saved locale on client mount only so SSR & initial hydration match 'en'.
   useEffect(() => {
     useShowcaseStore.getState().hydrateLocale();
+
     const unsub = useShowcaseStore.subscribe((state, prev) => {
       if (state.locale !== prev.locale) {
         document.title = TRANSLATIONS[state.locale].meta.title;
       }
     });
-    document.title = TRANSLATIONS[useShowcaseStore.getState().locale].meta.title;
+
+    document.title =
+      TRANSLATIONS[useShowcaseStore.getState().locale].meta.title;
+
     return unsub;
   }, []);
 
@@ -58,8 +68,9 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     const measureSectionBounds = () => {
       const maxScroll = Math.max(
         1,
-        document.documentElement.scrollHeight - window.innerHeight
+        document.documentElement.scrollHeight - window.innerHeight,
       );
+
       const vh = window.innerHeight;
 
       const getStartProgress = (selector: string, fallback: number): number => {
@@ -67,22 +78,25 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
         if (!el) {
           return fallback;
         }
+
         const top = el.getBoundingClientRect().top + window.scrollY;
+
         return Math.max(0, Math.min(1, (top - vh * 0.36) / maxScroll));
       };
 
       scrollState.sectionBounds = {
-        featuresStart: getStartProgress('#features', 0.24),
-        customizerStart: getStartProgress('#customizer', 0.54),
-        specsStart: getStartProgress('#specs', 0.8),
+        featuresStart: getStartProgress("#features", 0.24),
+        customizerStart: getStartProgress("#customizer", 0.54),
+        specsStart: getStartProgress("#specs", 0.8),
       };
     };
 
     const updateProgress = () => {
       const maxScroll = Math.max(
         1,
-        document.documentElement.scrollHeight - window.innerHeight
+        document.documentElement.scrollHeight - window.innerHeight,
       );
+
       const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
       scrollState.progress = progress;
 
@@ -99,7 +113,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       updateProgress();
     };
 
-    lenis.on('scroll', (event: Lenis) => {
+    lenis.on("scroll", (event: Lenis) => {
       scrollState.velocity = event.velocity;
       ScrollTrigger.update();
       updateProgress();
@@ -119,13 +133,13 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     updateProgress();
     const settleTimer = window.setTimeout(handleResize, 250);
 
-    window.addEventListener('resize', handleResize, { passive: true });
-    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("scroll", updateProgress, { passive: true });
 
     return () => {
       window.clearTimeout(settleTimer);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("scroll", updateProgress);
       gsap.ticker.remove(rafCallback);
       scrollState.scrollTo = null;
       lenis.destroy();

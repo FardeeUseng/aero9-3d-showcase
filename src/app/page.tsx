@@ -1,32 +1,34 @@
-import { SceneCanvas } from '@/components/canvas/SceneCanvas';
-import { CustomizerSection } from '@/components/ui/CustomizerSection';
-import { FeaturesSection } from '@/components/ui/FeaturesSection';
-import { HeroSection } from '@/components/ui/HeroSection';
-import { Modals } from '@/components/ui/Modals';
-import { Navbar } from '@/components/ui/Navbar';
-import { SmoothScrollProvider } from '@/components/ui/SmoothScrollProvider';
-import { SpecsFooterSection } from '@/components/ui/SpecsFooterSection';
-import { BASE_PRICE_USD } from '@/lib/constants';
-import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { Modals } from "@/components/ui/Modals";
+import { Navbar } from "@/components/ui/Navbar";
+import { HeroSection } from "@/components/ui/HeroSection";
+import { SceneCanvas } from "@/components/canvas/SceneCanvas";
+import { FeaturesSection } from "@/components/ui/FeaturesSection";
+import { CustomizerSection } from "@/components/ui/CustomizerSection";
+import { SpecsFooterSection } from "@/components/ui/SpecsFooterSection";
+import { SmoothScrollProvider } from "@/components/ui/SmoothScrollProvider";
+
+import { BASE_PRICE_USD } from "@/lib/constants";
+import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
 export default function HomePage() {
   const siteUrl = getSiteUrl();
+
   const productJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
+    "@context": "https://schema.org",
+    "@type": "Product",
     name: SITE_NAME,
     description: SITE_DESCRIPTION,
     image: `${siteUrl}/opengraph-image`,
     url: siteUrl,
     brand: {
-      '@type': 'Brand',
+      "@type": "Brand",
       name: SITE_NAME,
     },
     offers: {
-      '@type': 'Offer',
+      "@type": "Offer",
       price: BASE_PRICE_USD,
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/PreOrder',
+      priceCurrency: "USD",
+      availability: "https://schema.org/PreOrder",
       url: siteUrl,
     },
   };
@@ -36,7 +38,7 @@ export default function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c'),
+          __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c"),
         }}
       />
       <div className="relative min-h-screen w-full bg-[#151618] text-[#F1F5F9]">

@@ -1,10 +1,13 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { Bluetooth, CheckCircle2, Radio } from 'lucide-react';
-import { scrollState } from '@/lib/scrollState';
-import { TRANSLATIONS } from '@/lib/translations';
-import { useShowcaseStore } from '@/store/useShowcaseStore';
+import { useEffect, useRef, useState } from "react";
+import { Bluetooth, CheckCircle2, Radio } from "lucide-react";
+
+import { useShowcaseStore } from "@/store/useShowcaseStore";
+
+import { cn } from "@/lib/utils";
+import { scrollState } from "@/lib/scrollState";
+import { TRANSLATIONS } from "@/lib/translations";
 
 function BatteryGaugeSvg({ hrsLabel }: { hrsLabel: string }) {
   const ticks = Array.from({ length: 21 }, (_, idx) => {
@@ -16,6 +19,7 @@ function BatteryGaugeSvg({ hrsLabel }: { hrsLabel: string }) {
     const cy = 112;
     const rOuter = 82;
     const rInner = isMajor ? 69 : 74;
+
     return {
       idx,
       isMajor,
@@ -59,7 +63,7 @@ function BatteryGaugeSvg({ hrsLabel }: { hrsLabel: string }) {
           y1={tick.y1}
           x2={tick.x2}
           y2={tick.y2}
-          stroke={tick.isMajor ? '#CBD5E1' : '#64748B'}
+          stroke={tick.isMajor ? "#CBD5E1" : "#64748B"}
           strokeWidth={tick.isMajor ? 1.2 : 0.8}
           strokeOpacity={tick.isMajor ? 0.65 : 0.5}
         />
@@ -97,7 +101,14 @@ function AncWaveformSvg({
       className="h-auto w-full"
       aria-label="Active noise cancelling attenuation waveform"
     >
-      <line x1="0" y1="55" x2="360" y2="55" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+      <line
+        x1="0"
+        y1="55"
+        x2="360"
+        y2="55"
+        stroke="rgba(255,255,255,0.1)"
+        strokeWidth="1"
+      />
       <line
         x1="0"
         y1="25"
@@ -141,7 +152,12 @@ function AncWaveformSvg({
       <text x="10" y="16" className="fill-[#94A3B8] text-[9.5px]">
         {ambientLabel}
       </text>
-      <text x="350" y="16" textAnchor="end" className="fill-[#CBD5E1] text-[9.5px]">
+      <text
+        x="350"
+        y="16"
+        textAnchor="end"
+        className="fill-[#CBD5E1] text-[9.5px]"
+      >
         {cancelledLabel}
       </text>
     </svg>
@@ -235,17 +251,18 @@ export function SpecsFooterSection() {
   const setCompareOpen = useShowcaseStore((state) => state.setCompareOpen);
   const setIsExploded = useShowcaseStore((state) => state.setIsExploded);
 
-  const [email, setEmail] = useState('');
-  const [newsletterError, setNewsletterError] = useState('');
+  const [email, setEmail] = useState("");
+  const [newsletterError, setNewsletterError] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
   const ts = TRANSLATIONS[locale].specs;
   const tf = TRANSLATIONS[locale].footer;
   const priceLabel = TRANSLATIONS[locale].customizer.priceFormatted;
-  const isThai = locale === 'th';
+  const isThai = locale === "th";
 
   useEffect(() => {
     scrollState.hiResSlotElement = hiResCardRef.current;
+
     return () => {
       scrollState.hiResSlotElement = null;
     };
@@ -253,58 +270,86 @@ export function SpecsFooterSection() {
 
   const scrollToHref = (href: string, explode = false) => {
     setIsExploded(explode);
+
     if (scrollState.scrollTo) {
       scrollState.scrollTo(href);
+
       return;
     }
+
     const target = document.querySelector(href);
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
+      target.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   const handleNewsletterSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     const trimmed = email.trim();
-    if (!trimmed || !trimmed.includes('@') || !trimmed.includes('.')) {
+    if (!trimmed || !trimmed.includes("@") || !trimmed.includes(".")) {
       setNewsletterError(tf.emailError);
+
       return;
     }
-    setNewsletterError('');
+
+    setNewsletterError("");
     setSubscribed(true);
-    setEmail('');
+    setEmail("");
   };
 
   return (
     <section
       id="specs"
-      className="pointer-events-none relative z-10 flex w-full flex-col justify-between pt-20 lg:pt-24"
+      className={cn(
+        "pointer-events-none relative z-10 flex w-full flex-col justify-between pt-20",
+        "lg:pt-24",
+      )}
     >
       {/* Bento Grid */}
-      <div className="mx-auto w-full max-w-[1440px] px-6 pb-16 sm:px-10 lg:px-14 lg:pb-20">
+      <div
+        className={cn(
+          "mx-auto w-full max-w-[1440px] px-6 pb-16",
+          "sm:px-10",
+          "lg:px-14 lg:pb-20",
+        )}
+      >
         <div
-          className={
-            isThai
-              ? 'mb-5 font-mono text-[11.5px] leading-relaxed tracking-normal text-[#94A3B8]'
-              : 'mb-5 font-mono text-[11px] tracking-[0.14em] text-[#94A3B8]'
-          }
+          className={cn(
+            isThai &&
+              "mb-5 font-mono text-[11.5px] leading-relaxed tracking-normal text-[#94A3B8]",
+            !isThai &&
+              "mb-5 font-mono text-[11px] tracking-[0.14em] text-[#94A3B8]",
+          )}
         >
           {ts.eyebrow}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:grid-rows-2">
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-4",
+            "md:grid-cols-2",
+            "lg:grid-cols-12 lg:grid-rows-2",
+          )}
+        >
           {/* Left Tall Card: Transparent live 3D window */}
           <div
             ref={hiResCardRef}
-            className="pointer-events-auto relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-lg border border-white/10 bg-[#1A1C20]/22 p-6 md:col-span-2 lg:col-span-4 lg:row-span-2 lg:min-h-[420px]"
+            className={cn(
+              "pointer-events-auto relative flex p-6 flex-col justify-between overflow-hidden",
+              "rounded-lg border border-white/10 bg-[#1A1C20]/22 min-h-[340px]",
+              "md:col-span-2",
+              "lg:col-span-4 lg:row-span-2 lg:min-h-[420px]",
+            )}
           >
             <div className="flex items-center justify-between gap-2">
               <span
-                className={`rounded-[3px] border border-white/15 bg-[#1A1C20]/70 px-2.5 py-1 text-[#CBD5E1] backdrop-blur-md ${
-                  isThai
-                    ? 'text-[10.5px] leading-relaxed tracking-normal'
-                    : 'font-mono text-[10px] uppercase tracking-[0.12em]'
-                }`}
+                className={cn(
+                  "rounded-[3px] border border-white/15 bg-[#1A1C20]/70 px-2.5 py-1 text-[#CBD5E1] backdrop-blur-md",
+                  isThai && "text-[10.5px] leading-relaxed tracking-normal",
+                  !isThai &&
+                    "font-mono text-[10px] uppercase tracking-[0.12em]",
+                )}
               >
                 {ts.liveFinish}
               </span>
@@ -313,13 +358,19 @@ export function SpecsFooterSection() {
               </span>
             </div>
 
-            <div className="mt-auto rounded-md border border-white/10 bg-[#1A1C20]/70 px-4 py-2.5 text-center backdrop-blur-md">
+            <div
+              className={cn(
+                "mt-auto px-4 py-2.5 text-center backdrop-blur-md",
+                "rounded-md border border-white/10 bg-[#1A1C20]/70",
+              )}
+            >
               <div
-                className={
-                  isThai
-                    ? 'text-[12.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]'
-                    : 'text-[12px] font-medium tracking-[0.1em] text-[#F1F5F9]'
-                }
+                className={cn(
+                  isThai &&
+                    "text-[12.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]",
+                  !isThai &&
+                    "text-[12px] font-medium tracking-[0.1em] text-[#F1F5F9]",
+                )}
               >
                 {ts.hiResTitle}
               </div>
@@ -330,32 +381,51 @@ export function SpecsFooterSection() {
           </div>
 
           {/* Middle Top: 45 HRS Battery Gauge */}
-          <div className="pointer-events-auto flex flex-col items-center justify-between rounded-lg border border-white/10 bg-[#1A1C20]/70 p-6 backdrop-blur-md lg:col-span-4">
+          <div
+            className={cn(
+              "pointer-events-auto flex flex-col items-center justify-between p-6",
+              "rounded-lg border border-white/10 bg-[#1A1C20]/70 backdrop-blur-md",
+              "lg:col-span-4",
+            )}
+          >
             <BatteryGaugeSvg hrsLabel={ts.hrsUnit} />
             <div
-              className={
-                isThai
-                  ? 'mt-2 text-center text-[11px] leading-relaxed tracking-normal text-[#94A3B8]'
-                  : 'mt-2 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]'
-              }
+              className={cn(
+                isThai &&
+                  "mt-2 text-center text-[11px] leading-relaxed tracking-normal text-[#94A3B8]",
+                !isThai &&
+                  "mt-2 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]",
+              )}
             >
               {ts.batteryFootnote}
             </div>
           </div>
 
           {/* Right Top: Active Noise Cancelling Waveform */}
-          <div className="pointer-events-auto flex flex-col justify-between rounded-lg border border-white/10 bg-[#1A1C20]/70 p-6 backdrop-blur-md lg:col-span-4">
+          <div
+            className={cn(
+              "pointer-events-auto flex flex-col justify-between p-6",
+              "rounded-lg border border-white/10 bg-[#1A1C20]/70 backdrop-blur-md",
+              "lg:col-span-4",
+            )}
+          >
             <div className="flex items-center justify-between gap-2">
               <h3
-                className={
-                  isThai
-                    ? 'text-[12.5px] font-normal leading-relaxed tracking-normal text-[#F1F5F9]'
-                    : 'font-mono text-[11px] font-normal tracking-[0.1em] text-[#F1F5F9]'
-                }
+                className={cn(
+                  isThai &&
+                    "text-[12.5px] font-normal leading-relaxed tracking-normal text-[#F1F5F9]",
+                  !isThai &&
+                    "font-mono text-[11px] font-normal tracking-[0.1em] text-[#F1F5F9]",
+                )}
               >
                 {ts.ancTitle}
               </h3>
-              <span className="shrink-0 rounded-[2px] border border-white/12 px-2 py-0.5 font-mono text-[9.5px] text-[#94A3B8]">
+              <span
+                className={cn(
+                  "shrink-0 px-2 py-0.5 font-mono text-[9.5px]",
+                  "rounded-[2px] border border-white/12 text-[#94A3B8]",
+                )}
+              >
                 4x MEMS
               </span>
             </div>
@@ -368,39 +438,59 @@ export function SpecsFooterSection() {
           </div>
 
           {/* Middle Bottom: Bluetooth 5.3 */}
-          <div className="pointer-events-auto flex flex-col justify-between rounded-lg border border-white/10 bg-[#1A1C20]/70 p-6 backdrop-blur-md lg:col-span-4">
+          <div
+            className={cn(
+              "pointer-events-auto flex flex-col justify-between p-6",
+              "rounded-lg border border-white/10 bg-[#1A1C20]/70 backdrop-blur-md",
+              "lg:col-span-4",
+            )}
+          >
             <div>
               <div className="flex items-center justify-between">
                 <h3 className="font-mono text-[11px] font-normal tracking-[0.1em] text-[#F1F5F9]">
                   {ts.btTitle}
                 </h3>
-                <Bluetooth className="h-4 w-4 text-[#CBD5E1]" strokeWidth={1.5} />
+                <Bluetooth
+                  className="h-4 w-4 text-[#CBD5E1]"
+                  strokeWidth={1.5}
+                />
               </div>
               <p className="mt-3 text-[12.5px] leading-relaxed text-[#94A3B8]">
                 {ts.btBody}
               </p>
             </div>
             <div
-              className={`mt-5 inline-flex items-center gap-2 self-start rounded-[3px] border border-white/12 bg-[#151618]/55 px-3 py-1 text-[#CBD5E1] ${
-                isThai
-                  ? 'text-[11px] leading-relaxed tracking-normal'
-                  : 'font-mono text-[10px]'
-              }`}
+              className={cn(
+                "mt-5 inline-flex items-center gap-2 self-start px-3 py-1",
+                "rounded-[3px] border border-white/12 bg-[#151618]/55 text-[#CBD5E1]",
+                isThai && "text-[11px] leading-relaxed tracking-normal",
+                !isThai && "font-mono text-[10px]",
+              )}
             >
-              <Radio className="h-3 w-3 shrink-0 text-[#94A3B8]" strokeWidth={1.5} />
+              <Radio
+                className="h-3 w-3 shrink-0 text-[#94A3B8]"
+                strokeWidth={1.5}
+              />
               <span>{ts.btBadge}</span>
             </div>
           </div>
 
           {/* Right Bottom: 40mm Beryllium Drivers Frequency Graph */}
-          <div className="pointer-events-auto flex flex-col justify-between rounded-lg border border-white/10 bg-[#1A1C20]/70 p-6 backdrop-blur-md lg:col-span-4">
+          <div
+            className={cn(
+              "pointer-events-auto flex flex-col justify-between p-6",
+              "rounded-lg border border-white/10 bg-[#1A1C20]/70 backdrop-blur-md",
+              "lg:col-span-4",
+            )}
+          >
             <div className="flex items-center justify-between gap-2">
               <h3
-                className={
-                  isThai
-                    ? 'text-[12.5px] font-normal leading-relaxed tracking-normal text-[#F1F5F9]'
-                    : 'font-mono text-[11px] font-normal tracking-[0.1em] text-[#F1F5F9]'
-                }
+                className={cn(
+                  isThai &&
+                    "text-[12.5px] font-normal leading-relaxed tracking-normal text-[#F1F5F9]",
+                  !isThai &&
+                    "font-mono text-[11px] font-normal tracking-[0.1em] text-[#F1F5F9]",
+                )}
               >
                 {ts.driverTitle}
               </h3>
@@ -417,16 +507,29 @@ export function SpecsFooterSection() {
 
       {/* Matte Graphite Footer */}
       <footer className="pointer-events-auto border-t border-white/[0.08] bg-[#111214]">
-        <div className="mx-auto max-w-[1440px] px-6 py-12 sm:px-10 lg:px-14 lg:py-14">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div
+          className={cn(
+            "mx-auto max-w-[1440px] px-6 py-12",
+            "sm:px-10",
+            "lg:px-14 lg:py-14",
+          )}
+        >
+          <div className={cn("grid grid-cols-1 gap-10", "lg:grid-cols-12")}>
             {/* Left Brand CTA */}
             <div className="lg:col-span-4">
               <h2
-                className={
-                  isThai
-                    ? 'text-[23px] font-light leading-relaxed tracking-normal text-[#F1F5F9] sm:text-[26px]'
-                    : 'text-[24px] font-light leading-[1.12] tracking-[-0.01em] text-[#F1F5F9] sm:text-[28px]'
-                }
+                className={cn(
+                  isThai &&
+                    cn(
+                      "text-[23px] font-light leading-relaxed tracking-normal text-[#F1F5F9]",
+                      "sm:text-[26px]",
+                    ),
+                  !isThai &&
+                    cn(
+                      "text-[24px] font-light leading-[1.12] tracking-[-0.01em] text-[#F1F5F9]",
+                      "sm:text-[28px]",
+                    ),
+                )}
               >
                 {tf.headlineLine1}
                 <br />
@@ -436,22 +539,26 @@ export function SpecsFooterSection() {
                 <button
                   type="button"
                   onClick={() => setPreOrderOpen(true)}
-                  className={`rounded-[3px] border border-white/25 bg-white/[0.05] px-4 py-2 text-[#F1F5F9] transition-all duration-200 hover:border-white/60 hover:bg-[#F1F5F9] hover:text-[#151618] ${
-                    isThai
-                      ? 'text-[12px] font-medium leading-relaxed tracking-normal'
-                      : 'text-[11px] font-medium uppercase tracking-[0.12em]'
-                  }`}
+                  className={cn(
+                    "rounded-[3px] border border-white/25 bg-white/[0.05] px-4 py-2 transition-all duration-200",
+                    "text-[#F1F5F9] hover:border-white/60 hover:bg-[#F1F5F9] hover:text-[#151618]",
+                    isThai &&
+                      "text-[12px] font-medium leading-relaxed tracking-normal",
+                    !isThai &&
+                      "text-[11px] font-medium uppercase tracking-[0.12em]",
+                  )}
                 >
                   {tf.orderPrefix} {priceLabel}
                 </button>
                 <button
                   type="button"
                   onClick={() => setCompareOpen(true)}
-                  className={`rounded-[3px] border border-white/15 bg-transparent px-4 py-2 text-[#94A3B8] transition-colors hover:border-white/40 hover:text-[#F1F5F9] ${
-                    isThai
-                      ? 'text-[12px] leading-relaxed tracking-normal'
-                      : 'text-[11px] font-normal tracking-[0.06em]'
-                  }`}
+                  className={cn(
+                    "rounded-[3px] border bg-transparent px-4 py-2 transition-colors",
+                    "text-[#94A3B8] border-white/15 hover:border-white/40 hover:text-[#F1F5F9]",
+                    isThai && "text-[12px] leading-relaxed tracking-normal",
+                    !isThai && "text-[11px] font-normal tracking-[0.06em]",
+                  )}
                 >
                   {tf.compareModels}
                 </button>
@@ -459,14 +566,21 @@ export function SpecsFooterSection() {
             </div>
 
             {/* Right Columns */}
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+            <div
+              className={cn(
+                "grid grid-cols-2 gap-8",
+                "sm:grid-cols-4",
+                "lg:col-span-8",
+              )}
+            >
               <div>
                 <div
-                  className={
-                    isThai
-                      ? 'text-[11.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]'
-                      : 'font-mono text-[10px] uppercase tracking-[0.12em] text-[#F1F5F9]'
-                  }
+                  className={cn(
+                    isThai &&
+                      "text-[11.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]",
+                    !isThai &&
+                      "font-mono text-[10px] uppercase tracking-[0.12em] text-[#F1F5F9]",
+                  )}
                 >
                   {tf.siteMapTitle}
                 </div>
@@ -474,7 +588,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => scrollToHref('#overview')}
+                      onClick={() => {
+                        scrollToHref("#overview");
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.overview}
@@ -483,7 +599,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => scrollToHref('#features', false)}
+                      onClick={() => {
+                        scrollToHref("#features", false);
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.features}
@@ -492,7 +610,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => scrollToHref('#features', true)}
+                      onClick={() => {
+                        scrollToHref("#features", true);
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.anatomy}
@@ -501,7 +621,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => scrollToHref('#customizer')}
+                      onClick={() => {
+                        scrollToHref("#customizer");
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.customizer}
@@ -512,11 +634,12 @@ export function SpecsFooterSection() {
 
               <div>
                 <div
-                  className={
-                    isThai
-                      ? 'text-[11.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]'
-                      : 'font-mono text-[10px] uppercase tracking-[0.12em] text-[#F1F5F9]'
-                  }
+                  className={cn(
+                    isThai &&
+                      "text-[11.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]",
+                    !isThai &&
+                      "font-mono text-[10px] uppercase tracking-[0.12em] text-[#F1F5F9]",
+                  )}
                 >
                   {tf.specsTitle}
                 </div>
@@ -524,7 +647,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => scrollToHref('#specs')}
+                      onClick={() => {
+                        scrollToHref("#specs");
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.hiRes}
@@ -533,7 +658,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => scrollToHref('#specs')}
+                      onClick={() => {
+                        scrollToHref("#specs");
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.battery}
@@ -542,7 +669,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => setCompareOpen(true)}
+                      onClick={() => {
+                        setCompareOpen(true);
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.compare}
@@ -553,11 +682,12 @@ export function SpecsFooterSection() {
 
               <div>
                 <div
-                  className={
-                    isThai
-                      ? 'text-[11.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]'
-                      : 'font-mono text-[10px] uppercase tracking-[0.12em] text-[#F1F5F9]'
-                  }
+                  className={cn(
+                    isThai &&
+                      "text-[11.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]",
+                    !isThai &&
+                      "font-mono text-[10px] uppercase tracking-[0.12em] text-[#F1F5F9]",
+                  )}
                 >
                   {tf.supportTitle}
                 </div>
@@ -565,7 +695,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => setPreOrderOpen(true)}
+                      onClick={() => {
+                        setPreOrderOpen(true);
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.warranty}
@@ -574,7 +706,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => scrollToHref('#customizer')}
+                      onClick={() => {
+                        scrollToHref("#customizer");
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.care}
@@ -583,7 +717,9 @@ export function SpecsFooterSection() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => setCompareOpen(true)}
+                      onClick={() => {
+                        setCompareOpen(true);
+                      }}
                       className="transition-colors hover:text-[#F1F5F9]"
                     >
                       {tf.links.lab}
@@ -594,11 +730,12 @@ export function SpecsFooterSection() {
 
               <div className="col-span-2 sm:col-span-1">
                 <div
-                  className={
-                    isThai
-                      ? 'text-[11.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]'
-                      : 'font-mono text-[10px] uppercase tracking-[0.12em] text-[#F1F5F9]'
-                  }
+                  className={cn(
+                    isThai &&
+                      "text-[11.5px] font-medium leading-relaxed tracking-normal text-[#F1F5F9]",
+                    !isThai &&
+                      "font-mono text-[10px] uppercase tracking-[0.12em] text-[#F1F5F9]",
+                  )}
                 >
                   {tf.newsletterTitle}
                 </div>
@@ -607,29 +744,47 @@ export function SpecsFooterSection() {
                 </p>
 
                 {subscribed ? (
-                  <div className="mt-3 flex items-center gap-1.5 rounded-[3px] border border-white/20 bg-[#1A1C20] px-2.5 py-2 text-[11px] text-[#F1F5F9]">
+                  <div
+                    className={cn(
+                      "mt-3 flex items-center gap-1.5 px-2.5 py-2 text-[11px] border",
+                      "rounded-[3px] border-white/20 bg-[#1A1C20] text-[#F1F5F9]",
+                    )}
+                  >
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#CBD5E1]" />
                     <span>{tf.subscribed}</span>
                   </div>
                 ) : (
-                  <form onSubmit={handleNewsletterSubmit} className="mt-3" noValidate>
+                  <form
+                    onSubmit={handleNewsletterSubmit}
+                    className="mt-3"
+                    noValidate
+                  >
                     <div className="flex gap-1.5">
                       <input
                         type="email"
                         value={email}
                         onChange={(event) => {
                           setEmail(event.target.value);
+
                           if (newsletterError) {
-                            setNewsletterError('');
+                            setNewsletterError("");
                           }
                         }}
                         placeholder={tf.emailPlaceholder}
                         aria-label={tf.emailAria}
-                        className="w-full min-w-0 rounded-[3px] border border-white/15 bg-[#151618] px-2.5 py-1.5 text-[11.5px] text-[#F1F5F9] placeholder:text-[#64748B] focus:border-white/45 focus:outline-none"
+                        className={cn(
+                          "w-full min-w-0 rounded-[3px] border px-2.5 py-1.5",
+                          "border-white/15 bg-[#151618] text-[#F1F5F9] text-[11.5px]",
+                          "placeholder:text-[#64748B] focus:border-white/45 focus:outline-none",
+                        )}
                       />
                       <button
                         type="submit"
-                        className="shrink-0 rounded-[3px] border border-white/25 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-[#F1F5F9] transition-colors hover:bg-[#F1F5F9] hover:text-[#151618]"
+                        className={cn(
+                          "shrink-0 px-3 py-1.5 text-[11px] border",
+                          "rounded-[3px] border-white/25 bg-white/[0.06] font-medium ",
+                          "text-[#F1F5F9] transition-colors hover:bg-[#F1F5F9] hover:text-[#151618]",
+                        )}
                       >
                         {tf.join}
                       </button>
@@ -645,14 +800,20 @@ export function SpecsFooterSection() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-white/[0.06] pt-5 text-[11px] text-[#64748B] sm:flex-row sm:items-center">
+          <div
+            className={cn(
+              "mt-10 flex flex-col items-start justify-between gap-2",
+              "border-t border-white/[0.06] pt-5 text-[11px] text-[#64748B]",
+              "sm:flex-row sm:items-center",
+            )}
+          >
             <div>{tf.copyright}</div>
             <div
-              className={
-                isThai
-                  ? 'text-[11px] leading-relaxed tracking-normal text-[#94A3B8]'
-                  : 'font-mono text-[10px] text-[#94A3B8]'
-              }
+              className={cn(
+                isThai &&
+                  "text-[11px] leading-relaxed tracking-normal text-[#94A3B8]",
+                !isThai && "font-mono text-[10px] text-[#94A3B8]",
+              )}
             >
               {tf.tag}
             </div>

@@ -1,19 +1,22 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { CheckCircle2, Minus, Plus, X } from 'lucide-react';
-import { COLORWAY_MAP } from '@/lib/constants';
-import { TRANSLATIONS } from '@/lib/translations';
-import { useShowcaseStore } from '@/store/useShowcaseStore';
+import { useState } from "react";
+import { CheckCircle2, Minus, Plus, X } from "lucide-react";
+
+import { useShowcaseStore } from "@/store/useShowcaseStore";
+
+import { cn } from "@/lib/utils";
+import { COLORWAY_MAP } from "@/lib/constants";
+import { TRANSLATIONS } from "@/lib/translations";
 
 const COMPARE_ROW_KEYS = [
-  'driver',
-  'freq',
-  'anc',
-  'battery',
-  'charge',
-  'codec',
-  'price',
+  "driver",
+  "freq",
+  "anc",
+  "battery",
+  "charge",
+  "codec",
+  "price",
 ] as const;
 
 export function Modals() {
@@ -27,35 +30,38 @@ export function Modals() {
   const setCompareOpen = useShowcaseStore((state) => state.setCompareOpen);
 
   const [quantity, setQuantity] = useState(1);
-  const [customerEmail, setCustomerEmail] = useState('');
+  const [customerEmail, setCustomerEmail] = useState("");
   const [orderSubmitted, setOrderSubmitted] = useState(false);
-  const [emailError, setEmailError] = useState('');
+  const [emailError, setEmailError] = useState("");
 
   const tm = TRANSLATIONS[locale].modals;
   const tc = TRANSLATIONS[locale].customizer;
-  const isThai = locale === 'th';
+  const isThai = locale === "th";
 
   const colorOpt = COLORWAY_MAP[colorway];
   const colorName = tc.colors[colorway];
   const finishName = tc.finishes[finish];
   const cushionName = tc.cushions[cushionStyle];
   const totalAmount = tc.unitPrice * quantity;
-  const totalFormatted = `${tc.currencySymbol}${totalAmount.toLocaleString('en-US')}`;
+  const totalFormatted = `${tc.currencySymbol}${totalAmount.toLocaleString("en-US")}`;
 
   const closePreOrder = () => {
     setPreOrderOpen(false);
     setOrderSubmitted(false);
-    setEmailError('');
+    setEmailError("");
   };
 
   const handleOrderSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = customerEmail.trim();
-    if (!trimmed || !trimmed.includes('@') || !trimmed.includes('.')) {
+
+    if (!trimmed || !trimmed.includes("@") || !trimmed.includes(".")) {
       setEmailError(tm.emailError);
+
       return;
     }
-    setEmailError('');
+
+    setEmailError("");
     setOrderSubmitted(true);
   };
 
@@ -71,25 +77,29 @@ export function Modals() {
         >
           <div
             className="w-full max-w-md rounded-lg border border-white/12 bg-[#1A1C20] p-6 text-[#F1F5F9] shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+            }}
           >
             <div className="flex items-start justify-between">
               <div>
                 <div
-                  className={
-                    isThai
-                      ? 'text-[11px] leading-relaxed tracking-normal text-[#94A3B8]'
-                      : 'font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]'
-                  }
+                  className={cn(
+                    isThai &&
+                      "text-[11px] leading-relaxed tracking-normal text-[#94A3B8]",
+                    !isThai &&
+                      "font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]",
+                  )}
                 >
                   {tm.preOrderEyebrow}
                 </div>
                 <h2
-                  className={
-                    isThai
-                      ? 'mt-1 text-[20px] font-light leading-relaxed tracking-normal text-[#F1F5F9]'
-                      : 'mt-1 text-[20px] font-light tracking-[0.01em] text-[#F1F5F9]'
-                  }
+                  className={cn(
+                    isThai &&
+                      "mt-1 text-[20px] font-light leading-relaxed tracking-normal text-[#F1F5F9]",
+                    !isThai &&
+                      "mt-1 text-[20px] font-light tracking-[0.01em] text-[#F1F5F9]",
+                  )}
                 >
                   {tm.preOrderTitle}
                 </h2>
@@ -106,7 +116,10 @@ export function Modals() {
 
             {orderSubmitted ? (
               <div className="mt-6 rounded-md border border-white/10 bg-[#151618] p-5 text-center">
-                <CheckCircle2 className="mx-auto h-7 w-7 text-[#F1F5F9]" strokeWidth={1.5} />
+                <CheckCircle2
+                  className="mx-auto h-7 w-7 text-[#F1F5F9]"
+                  strokeWidth={1.5}
+                />
                 <h3 className="mt-3 text-[15px] font-medium leading-relaxed text-[#F1F5F9]">
                   {tm.confirmedTitle}
                 </h3>
@@ -122,11 +135,13 @@ export function Modals() {
                 <button
                   type="button"
                   onClick={closePreOrder}
-                  className={`mt-5 w-full rounded-[3px] border border-white/30 bg-[#F1F5F9] py-2.5 text-[#151618] ${
-                    isThai
-                      ? 'text-[12.5px] font-medium leading-relaxed tracking-normal'
-                      : 'text-[11px] font-medium uppercase tracking-[0.12em]'
-                  }`}
+                  className={cn(
+                    "mt-5 w-full rounded-[3px] border border-white/30 bg-[#F1F5F9] py-2.5 text-[#151618]",
+                    isThai &&
+                      "text-[12.5px] font-medium leading-relaxed tracking-normal",
+                    !isThai &&
+                      "text-[11px] font-medium uppercase tracking-[0.12em]",
+                  )}
                 >
                   {tm.returnBtn}
                 </button>
@@ -163,7 +178,9 @@ export function Modals() {
                     <button
                       type="button"
                       aria-label={tm.decreaseQty}
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      onClick={() => {
+                        setQuantity((q) => Math.max(1, q - 1));
+                      }}
                       className="rounded-sm p-1 text-[#94A3B8] hover:bg-white/10 hover:text-[#F1F5F9]"
                     >
                       <Minus className="h-3.5 w-3.5" />
@@ -174,7 +191,9 @@ export function Modals() {
                     <button
                       type="button"
                       aria-label={tm.increaseQty}
-                      onClick={() => setQuantity((q) => Math.min(5, q + 1))}
+                      onClick={() => {
+                        setQuantity((q) => Math.min(5, q + 1));
+                      }}
                       className="rounded-sm p-1 text-[#94A3B8] hover:bg-white/10 hover:text-[#F1F5F9]"
                     >
                       <Plus className="h-3.5 w-3.5" />
@@ -188,11 +207,12 @@ export function Modals() {
                 <div className="mt-4">
                   <label
                     htmlFor="preorder-email"
-                    className={
-                      isThai
-                        ? 'block text-[11.5px] leading-relaxed tracking-normal text-[#94A3B8]'
-                        : 'block font-mono text-[10px] uppercase tracking-[0.12em] text-[#94A3B8]'
-                    }
+                    className={cn(
+                      isThai &&
+                        "block text-[11.5px] leading-relaxed tracking-normal text-[#94A3B8]",
+                      !isThai &&
+                        "block font-mono text-[10px] uppercase tracking-[0.12em] text-[#94A3B8]",
+                    )}
                   >
                     {tm.emailLabel}
                   </label>
@@ -202,12 +222,17 @@ export function Modals() {
                     value={customerEmail}
                     onChange={(event) => {
                       setCustomerEmail(event.target.value);
+
                       if (emailError) {
-                        setEmailError('');
+                        setEmailError("");
                       }
                     }}
                     placeholder={tm.emailPlaceholder}
-                    className="mt-1.5 w-full rounded-[3px] border border-white/15 bg-[#151618] px-3 py-2 text-[13px] text-[#F1F5F9] placeholder:text-[#64748B] focus:border-white/45 focus:outline-none"
+                    className={cn(
+                      "mt-1.5 w-full px-3 py-2 text-[13px]",
+                      "rounded-[3px] border border-white/15 bg-[#151618] text-[#F1F5F9]",
+                      "placeholder:text-[#64748B] focus:border-white/45 focus:outline-none",
+                    )}
                   />
                   {emailError ? (
                     <p className="mt-1 text-[11px] text-[#FCA5A5]">
@@ -218,11 +243,14 @@ export function Modals() {
 
                 <button
                   type="submit"
-                  className={`mt-5 w-full rounded-[3px] border border-white/30 bg-white/[0.08] py-3 text-[#F1F5F9] transition-colors hover:bg-[#F1F5F9] hover:text-[#151618] ${
-                    isThai
-                      ? 'text-[12.5px] font-medium leading-relaxed tracking-normal'
-                      : 'text-[11px] font-medium uppercase tracking-[0.14em]'
-                  }`}
+                  className={cn(
+                    "mt-5 w-full rounded-[3px] border py-3 transition-colors",
+                    "text-[#F1F5F9] border-white/30 bg-white/[0.08] hover:bg-[#F1F5F9] hover:text-[#151618]",
+                    isThai &&
+                      "text-[12.5px] font-medium leading-relaxed tracking-normal",
+                    !isThai &&
+                      "text-[11px] font-medium uppercase tracking-[0.14em]",
+                  )}
                 >
                   {tm.reservePrefix} {totalFormatted}
                 </button>
@@ -241,29 +269,38 @@ export function Modals() {
           role="dialog"
           aria-modal="true"
           aria-label={tm.compareTitle}
-          onClick={() => setCompareOpen(false)}
+          onClick={() => {
+            setCompareOpen(false);
+          }}
         >
           <div
-            className="w-full max-w-2xl overflow-hidden rounded-lg border border-white/12 bg-[#1A1C20] p-6 text-[#F1F5F9] shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
+            className={cn(
+              "w-full max-w-2xl overflow-hidden rounded-lg border p-6",
+              "border-white/12 bg-[#1A1C20] text-[#F1F5F9] shadow-2xl",
+            )}
+            onClick={(event) => {
+              event.stopPropagation();
+            }}
           >
             <div className="flex items-start justify-between">
               <div>
                 <div
-                  className={
-                    isThai
-                      ? 'text-[11px] leading-relaxed tracking-normal text-[#94A3B8]'
-                      : 'font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]'
-                  }
+                  className={cn(
+                    isThai &&
+                      "text-[11px] leading-relaxed tracking-normal text-[#94A3B8]",
+                    !isThai &&
+                      "font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]",
+                  )}
                 >
                   {tm.compareEyebrow}
                 </div>
                 <h2
-                  className={
-                    isThai
-                      ? 'mt-1 text-[20px] font-light leading-relaxed tracking-normal text-[#F1F5F9]'
-                      : 'mt-1 text-[20px] font-light tracking-[0.01em] text-[#F1F5F9]'
-                  }
+                  className={cn(
+                    isThai &&
+                      "mt-1 text-[20px] font-light leading-relaxed tracking-normal text-[#F1F5F9]",
+                    !isThai &&
+                      "mt-1 text-[20px] font-light tracking-[0.01em] text-[#F1F5F9]",
+                  )}
                 >
                   {tm.compareTitle}
                 </h2>
@@ -283,11 +320,12 @@ export function Modals() {
                 <thead>
                   <tr className="border-b border-white/12">
                     <th
-                      className={
-                        isThai
-                          ? 'py-2.5 pr-4 text-[11px] font-normal leading-relaxed tracking-normal text-[#94A3B8]'
-                          : 'py-2.5 pr-4 font-mono text-[10px] uppercase tracking-[0.1em] text-[#94A3B8]'
-                      }
+                      className={cn(
+                        isThai &&
+                          "py-2.5 pr-4 text-[11px] font-normal leading-relaxed tracking-normal text-[#94A3B8]",
+                        !isThai &&
+                          "py-2.5 pr-4 font-mono text-[10px] uppercase tracking-[0.1em] text-[#94A3B8]",
+                      )}
                     >
                       {tm.specColumn}
                     </th>
@@ -305,6 +343,7 @@ export function Modals() {
                 <tbody>
                   {COMPARE_ROW_KEYS.map((key) => {
                     const row = tm.compareRows[key];
+
                     return (
                       <tr
                         key={key}
