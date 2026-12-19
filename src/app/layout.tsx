@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_Thai, Inter } from 'next/font/google';
+import {
+  getSiteUrl,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+} from '@/lib/site';
 import './globals.css';
 
 const inter = Inter({
@@ -16,23 +22,64 @@ const ibmPlexSansThai = IBM_Plex_Sans_Thai({
   display: 'swap',
 });
 
-const SITE_TITLE = 'AERO-9 — Sound, Refined.';
-const SITE_DESCRIPTION =
-  'Active Noise Cancelling / Hi-Res Audio. Experience the AERO-9 brushed titanium wireless over-ear headphones in real-time interactive 3D.';
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: SITE_TITLE,
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
   description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'AERO-9',
+    'wireless headphones',
+    'active noise cancelling',
+    'hybrid ANC',
+    'Hi-Res Audio',
+    '40mm beryllium driver',
+    'brushed titanium',
+    '3D product showcase',
+    'WebGL',
+    'หูฟังไร้สาย',
+    'หูฟังตัดเสียงรบกวน',
+    'หูฟัง Hi-Res',
+  ],
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: 'technology',
+  alternates: {
+    canonical: '/',
+  },
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    url: '/',
+    siteName: SITE_NAME,
     type: 'website',
-    siteName: 'AERO-9',
     locale: 'en_US',
     alternateLocale: ['th_TH'],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
@@ -40,6 +87,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#151618',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({
